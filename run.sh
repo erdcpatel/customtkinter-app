@@ -4,14 +4,17 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# 1. Look for active or local virtual environment
+# 1. Look for active, local, or parent virtual environment
 if [ -n "$VIRTUAL_ENV" ]; then
-    # Virtual environment already active
     :
 elif [ -d "$SCRIPT_DIR/.venv" ]; then
     source "$SCRIPT_DIR/.venv/bin/activate"
 elif [ -d "$SCRIPT_DIR/venv" ]; then
     source "$SCRIPT_DIR/venv/bin/activate"
+elif [ -d "$SCRIPT_DIR/../venv/py311" ]; then
+    source "$SCRIPT_DIR/../venv/py311/bin/activate"
+elif [ -d "$HOME/workspace/venv/py311" ]; then
+    source "$HOME/workspace/venv/py311/bin/activate"
 fi
 
 # 2. Check Python executable
