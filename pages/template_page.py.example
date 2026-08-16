@@ -1,0 +1,99 @@
+"""
+Template Page for CustomTkinter Application
+-------------------------------------------
+To add a new page to the app:
+1. Copy this file into the `pages/` directory (e.g. `pages/07_my_custom_tool.py`).
+2. Update `PAGE_METADATA` with your title, icon, order, and category.
+3. Build your UI inside the `CustomPage` class.
+4. It will be auto-discovered and displayed in the sidebar!
+"""
+from __future__ import annotations
+from typing import TYPE_CHECKING
+import customtkinter as ctk
+
+from core.base_page import BasePage
+
+if TYPE_CHECKING:
+    from main import App
+
+# 1. Page Metadata Configuration (Used by dynamic page loader & sidebar)
+PAGE_METADATA = {
+    "title": "New Tool Template",
+    "icon": "✨",
+    "order": 10,
+    "category": "Custom",
+    "description": "Boilerplate template for creating new modular pages."
+}
+
+
+class CustomPage(BasePage):
+    """
+    Your custom page implementation.
+    Inherits from BasePage to get access to app, config, logger, toast, and worker.
+    """
+
+    def __init__(self, parent: ctk.CTkBaseClass, app: App):
+        super().__init__(parent, app)
+
+        # Standard page title header
+        self.create_header(
+            title=PAGE_METADATA["title"],
+            subtitle=PAGE_METADATA["description"]
+        )
+        self._build_ui()
+
+    def _build_ui(self):
+        # Scrollable page container
+        scroll = ctk.CTkScrollableFrame(self, fg_color="transparent")
+        scroll.pack(fill="both", expand=True, padx=24, pady=(0, 20))
+
+        # Reusable surface card container
+        card = self.create_card(scroll)
+        card.pack(fill="x", pady=(0, 16))
+
+        # Card Title
+        card_title = ctk.CTkLabel(
+            card,
+            text="🌟 Custom Feature Section",
+            font=ctk.CTkFont(size=14, weight="bold"),
+            anchor="w"
+        )
+        card_title.pack(fill="x", padx=16, pady=(14, 8))
+
+        # Card Description
+        card_desc = ctk.CTkLabel(
+            card,
+            text="Place your inputs, buttons, sliders, or visualizations here.",
+            font=ctk.CTkFont(size=12),
+            text_color=("gray40", "gray65"),
+            anchor="w"
+        )
+        card_desc.pack(fill="x", padx=16, pady=(0, 12))
+
+        # Example Interactive Action Button
+        btn = ctk.CTkButton(
+            card,
+            text="Trigger Action & Toast",
+            command=self._on_action_click,
+            width=180
+        )
+        btn.pack(padx=16, pady=(0, 16), anchor="w")
+
+    def _on_action_click(self):
+        # BasePage helper to show floating toast
+        self.show_toast(
+            title="Action Triggered",
+            message="Your custom handler was executed!",
+            level="success"
+        )
+
+    # ----------------------------------------------------
+    # Optional Lifecycle Hooks
+    # ----------------------------------------------------
+    def on_mount(self):
+        """Called automatically whenever the user navigates TO this page."""
+        self.logger.info(f"Mounted {PAGE_METADATA['title']}")
+
+    def on_unmount(self):
+        """Called automatically whenever the user navigates AWAY from this page."""
+        super().on_unmount()
